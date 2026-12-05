@@ -1,4 +1,4 @@
-# UnitySoundManager (경량화 및 동적 BGM 동기화 확장)
+# UnitySoundManager (경량화 및 최신화와 일부 기능 추가)
 
 Unity 6 기반 1인 개발 게임에 필요한 소리를 가볍고 안정적으로 출력하기 위해, 
 기존의 무거운 오픈소스 사운드 매니저를 경량화 및 최신화하는 데 90% 이상 집중하고, 
@@ -31,6 +31,8 @@ Unity 6에서 지원 중단된 레거시 함수들을 최신화 시켰습니다.
 
 ### ② Unity 6 최신화
 * **구형 API 교체**: Unity 6에서 지원 중단(Obsolete)된 `FindObjectsOfType`을 `FindObjectsByType`으로 교체했습니다.
+* **CS0618 컴파일 경고 해결**: Unity 6(6000.4.1f1)에서 폐기(Deprecated)된 정렬 매개변수(`FindObjectsSortMode.None`)를 
+제거하고 최신 오버로드 형태(`FindObjectsByType<AudioListener>()`)로 수정했습니다.
 
 ### ③ 추가 기능: 3트랙 박자 동기화 및 페이드
 * **박자 오차 없는 3트랙 동시 재생**: 기존의 방식인 Play()는 컴퓨터 사양에 따라 수 밀리초의 오차가 생겨 곡들을 따로 틀면 박자가 조금씩 어긋납니다. 
