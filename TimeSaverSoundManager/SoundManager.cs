@@ -20,7 +20,7 @@ public class SoundManager : MonoBehaviour {
         DontDestroyOnLoad(gameObject);
 
         // 씬 내 중복 AudioListener 제거 (Unity 6 호환)
-        foreach (var listener in FindObjectsByType<AudioListener>(FindObjectsSortMode.None)) {
+        foreach (var listener in FindObjectsByType<AudioListener>()) {
             if (listener.gameObject != gameObject) Destroy(listener);
         }
     }
