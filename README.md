@@ -1,191 +1,42 @@
-# UnitySoundManager
-Simple, yet powerful, sound manager for Unity with 3 tracks, language system, pooling system, Fade in/out effects, EventTrigger system and more.
+# UnitySoundManager (Lightweight & Dynamic BGM Layering for Unity 6)
 
-## Setup Project
-![setup](https://raw.githubusercontent.com/Mukarillo/UnitySoundManager/master/Images/Screen%20Shot%202018-01-24%20at%2010.14.14%20PM.png)
-To create an instance of SoundManager, click `Time Saver Tools>Sound Manager> Add SoundManager`. A GameObject will be created at root with SoundManager component.
+Unity 6 기반 3D 턴제 카드 배틀 게임(**Three Turn Battle**)에 적용하기 위해 기존 오픈소스 사운드 매니저를 3개의 핵심 스크립트로 경량화·최신화하고, **다중 트랙 박자 동기화 및 실시간 동적 BGM 페이드 기능**을 추가한 커스텀 오디오 시스템입니다.
 
-# Sound Manager Properties
-![properties](https://raw.githubusercontent.com/Mukarillo/UnitySoundManager/master/Images/Screen%20Shot%202018-01-24%20at%2011.36.54%20PM.png)
+* **원본 레퍼런스**: [Mukarillo/UnitySoundManager](https://github.com/Mukarillo/UnitySoundManager)
+* **개발 환경**: Unity 6 (6000.x) / C#
 
-**Use this forever**: when checked, the GameObject won't be destroyed when changing scenes. Use this feature if you want to have only one instance of SoundManager through out the whole project.
+---
 
- **Project FPS**: This is used to calculate events and Fade-in/out effects. If you don't know the project fps, leave it at 60.
+## 1. 프로젝트 개요 및 개선 배경
 
-**Use Pool Feature**: when checked, an array of GameObjects will be created at editor time, avoiding instantiating at run time. If not checked, it will create a GameObject every time `SoundManager.Play` is called.
-- **Pool Quantity**: the quantity of game objects to be created. (Sound will only play if there is at least one available GameObject in the pool)
+기존 `UnitySoundManager`는 커스텀 인스펙터를 통한 직관적인 사운드 관리 기능을 제공하지만, 2018년 이후 업데이트가 중단되어 Unity 6 환경에서 구형 API 경고가 발생하고 불필요한 레거시 모듈(`WWW` 스트리밍, 다국어, `Voice`, 3D 추적 등)이 과도하게 포함되어 있었습니다. 
+또한 단일 BGM 재생만 지원하여 전투 상황(유리·불리)에 맞춰 여러 악기 트랙을 실시간으로 전환하는 동적 연출이 불가능했습니다.
 
-**Use Multi-Language Feature** : Use this if your project aims multi-language target. It will allow you to swap between languages while in run time. When creating the sounds, you can have multiple instances with the same `name` and different language, the Sound Manager will check the current language and use the right one.
+이에 불필요한 파일과 레거시 기능을 전면 제거하여 **핵심 C# 스크립트 3개(`Sound.cs`, `SoundManager.cs`, `TSSoundManagerEditor.cs`)**만 남기는 경량화를 수행하고, 오디오 하드웨어 클럭 기반의 멀티 트랙 동기화 레이어링 기능을 구현했습니다.
 
-## Editing Channel Tracks
+---
 
-![editingchannel](https://raw.githubusercontent.com/Mukarillo/UnitySoundManager/master/Images/Screen%20Shot%202018-01-24%20at%2011.40.02%20PM.png)
+## 2. 주요 개선 사항 (Before & After)
 
-The Sound Manager has three channels: *background*, *Effects* and *Voice*. These are just their names and you can use them to whatever kind of sound you want.
+### ① 프로젝트 구조 및 코드 경량화
+* **불필요 리소스 및 레거시 모듈 제거**: 원본의 예제 씬(`Example`), PDF 매뉴얼, 폐기된 `WWW` URL 스트리밍, 다국어(`Multi-Language`), `Voice` 채널, 3D 공간 추적 기능을 모두 삭제하고 **BGM·SFX 2트랙 중심**으로 단순화했습니다.
+* **데이터 구조 개선**: `ScriptableObject` 기반 구조를 직렬화된 일반 C# 클래스(`Sound`)로 변경해 런타임 원본 에셋 데이터 오염 버그를 방지하고, 인스펙터 UI(`TSSoundManagerEditor.cs`)를 간결하게 재구성했습니다.
 
-**Volume**: You can setup the initial volume for the selected channel.
+### ② Unity 6 최신화 및 프레임 독립적 페이드
+* **구형 API 교체**: Unity 6에서 지원 중단(Obsolete)된 `FindObjectsOfType`을 `FindObjectsByType`으로 교체했습니다.
+* **프레임 독립 볼륨 보간**: 기존 수동 `Project FPS` 카운터 방식 대신 `Time.deltaTime`과 `Mathf.MoveTowards` 기반 보간을 적용해 프레임 드랍 시에도 일정한 페이드 속도를 유지합니다.
 
-**Play at start**: This option is only available in the *Background Channel*. It allows you to setup the background music for each scene in your project (the scene must be added to `Build Settings > Scenes In Build`)
+### ③ 핵심 추가 기능: 멀티 트랙 박자 동기화 및 동적 페이드
+* **박자 오차 없는 3트랙 동시 재생 (`StartSyncedBgmLayers`)**: 일반 `Play()` 호출 시 발생하는 프레임 지연 오차를 해결하기 위해 `AudioSettings.dspTime`과 `AudioSource.PlayScheduled()`를 적용했습니다. 3개의 악기 트랙(기본·유리·불리)을 오디오 하드웨어 클럭 기준으로 정확히 동시에 루프 재생합니다.
+* **트랙별 실시간 볼륨 페이드 (`FadeBgmLayer`)**: 동시 루프 중인 트랙 중 전투 유불리에 맞는 트랙의 목표 볼륨만 실시간으로 조절해 자연스러운 크로스페이드 전환을 구현했습니다.
 
-## Adding Sound Clips
-![dragging](https://github.com/Mukarillo/UnitySoundManager/blob/master/Images/draganddrop.gif?raw=true)
+---
 
-You have two options to add `Sound Clip`, first one would be clicking `Add Sound` and than setting the name, dragging the `Sound Clip` and setting the other parameters. The second choice is to drag one (or more) `Sounds Clip` to the "Drag here" area, their names and clips will be filled. If you put these sounds under folders which have names like: *Background*, *Effects* or *Voice*, the `Track` will be filled automatically for you, do the same thing for `Language`. 
+## 3. 폴더 및 스크립트 구조
 
-# Sound Configuration Panel
-
-![conf1](https://github.com/Mukarillo/UnitySoundManager/blob/master/Images/Screen%20Shot%202018-01-24%20at%2011.40.20%20PM.png?raw=true)
-
-**1**- Click the arrow to hide/show more options.<br />
-**2**- Sound name.<br />
-**3**- Click to preview the sound.<br />
-**4**- Click to stop previewing the sound.<br />
-**5**- The track that the sound belongs.<br />
-**6**- Click to delete the sound.<br />
-
-![conf2](https://github.com/Mukarillo/UnitySoundManager/blob/master/Images/confpanel1.jpg?raw=true)
-
-**7**- The audio clip.<br />
-**8**- Name (used to refer to this song in the source code).<br />
-**9**- Volume.<br />
-**10**- Loop toggle.<br />
-**11**- Fade in/out effects toggle.<br />
-**12**- Time to fade in/out.<br />
-
-![conf3](https://github.com/Mukarillo/UnitySoundManager/blob/master/Images/confpanel2.jpg?raw=true)
-
-**3DSound**: If the sound is not supposed to play 2d, check this toggle. Set the `Vector3` to make the sound play at a coordinate or set the `GameObject` to make the sound follow the object;
-**Track**: Set the track this sound belongs. This will be useful to mute/un-mute groups of sounds.
-**Language**: Set the language of the sound. If you call `SoundManager.Play` with the name of this sound and the `SoundManager.language` is not the same as set here, the sound will not play.
-
-![conf4](https://github.com/Mukarillo/UnitySoundManager/blob/master/Images/confpanel3.jpg?raw=true)
-
-**Trigger Event**: when checked, will try to call a function called `OnSoundTrigger` in all components attached in the `Target GameObject`. If `Time` is set to `-1`, the event will trigger at the end of the sound, if set to `0`, the event will be triggered at the start of the sound.
-
-# Coding - Functions
- 
-**`SoundManager.AddSound`**
-- *Description*:
-Use this method to add sounds at run-time.
-
-- *Parameters*:
-
-|name  |type  |description  |
-|--|--|--|
-|`clip` |**AudioClip** |*The AudioClip of the sound*  |
-|`name` |**String** |*The name of the sound, used to reference it*  |
-|`soundTrack` |**Track** |*The track of the sound*  |
-|`language` |**String** |*The language of the sound*  |
-|`loop` |**Bool** |*If the sound loops or not*  |
-|`fadeIn` |**Bool** |*If the sound have fade in*  |
-|`timeToFadeIn` |**Float** |*Time for fade in*  |
-|`fadeOut` |**Bool** |*If the sound have fade out*  |
-|`timeToFadeOut` |**AudioClip** |*Time for fade out*  |
-|`is3D` |**Bool** |*If the sound is 3D*  |
-|`posFor3D` |**Vector3** |*Position coordinate for the sound*  |
-|`isTrigger` |**bool** |*If the sound have event trigger*  |
-|`triggerTime` |**float** |*Time to trigger the event (`-1` represents AudioClip.Length)*  |
-
-##  
- **`SoundManager.Play`**
-
-- *Description*:
-Use this method to play an audio clip at run-time.
-
-- *Parameters*:
-
-|name  |type  |description  |
-|--|--|--|
-|`name` |**String** |*This string is a direct reference to the created sound name*  |
-|`delay` |**Float** |*Set `0` if you want the sound to be played instantly, or set a delayed time*  |
-|`playAt` |**Float** |*Set `0` if you want the sound to be played at its start, or set a time to be played (in seconds)*  |
-|`stopAt` |**Float** |*Set `-1` if you want the sound to be stopped at its end, or set a time to be stopped (in seconds)*  |
-
-## 
-
-**`SoundManager.Mute`**
-
-- *Description*:
-Use this method to mute an audio clip or track at run-time.
-
-- *Parameters*:
-
-|name  |type  |description  |
-|--|--|--|
-|`mute` |**Bool** |*Set to `true` if you want to mute and to `false` if you want to un-mute*  |
-|`clipName` |**String** |*The name of the audio clip that you want to mute/un-mute*  |
-
-or
-
-|name  |type  |description  |
-|--|--|--|
-|`mute` |**Bool** |*Set to `true` if you want to mute and to `false` if you want to un-mute*  |
-|`compareTrack` |**Track** |*The track that you want to mute/un-mute*  |
-
-## 
-
-**`SoundManager.Stop`**
-
-- *Description*:
-Use this method to stop an audio at run-time. Use this method only if you don't want resume the audio clip.
-
-- *Parameters*:
-
-|name  |type  |description  |
-|--|--|--|
-|`name` |**String** |*The name of the clip that you want to stop*  |
-
-## 
-
-**`SoundManager.StopAllSounds`**
-
-- *Description*:
-Use this method to stop all audios at run-time. Use this method only if you don't want resume the audio clip.
-
-- *Parameters*: `no parameters`
-
-## 
-
-**`SoundManager.Volume`**
-
-- *Description*:
-Use this method to change the volume of an audio clip or track at run-time.
-
-- *Parameters*:
-
-|name  |type  |description  |
-|--|--|--|
-|`volume` |**Float** |*The volume to change, `0` means no sound and `1` means full volume*  |
-|`clipName` |**String** |*The name of the audio clip that you want to change volume*  |
-
-or
-
-|name  |type  |description  |
-|--|--|--|
-|`volume` |**Float** |*The volume to change, `0` means no sound and `1` means full volume*   |
-|`compareTrack` |**Track** |*The track that you want to change volume*  |
-
-# Coding - Variables
-
-**`SoundManager.allMuted`**: returns true if all tracks are muted.
-
-**`SoundManager.backgroundVolume`**: returns a float between 0 and 1 representing the *background track* volume. You can set the background volume in this variable also.
-
-**`SoundManager.bkgMuted`**: returns true if *background track* is muted.
-
-**`SoundManager.effectsVolume`**: returns a float between 0 and 1 representing the *effects track* volume. You can set the background volume in this variable also.
-
-**`SoundManager.efxMuted`**: returns true if *effects track* is muted.
-
-**`SoundManager.voiceVolume`**: returns a float between 0 and 1 representing the *voice track* volume. You can set the background volume in this variable also.
-
-**`SoundManager.voiceMuted`**: returns true if *voice track* is muted.
-
-**`SoundManager.fps`**: you can check or change the value of the manager fps.
-
-**`SoundManager.language`**: you can check or change the value of the manager language.
-
-# Credits
-This asset was created by `Murillo Pugliesi Lopes`. For more information, please contact me at:
-mukarillo@gmail.com<br />
-Feel free to clone and mess around. If you feel that you want to contribute, please submit a merge request :)
+```text
+TimeSaverSoundManager/
+├── Sound.cs                    # 사운드 클립 정보, 트랙 구분(Background/Effect), 런타임 페이드 및 dspTime 예약 상태 관리
+├── SoundManager.cs             # 싱글톤 매니저, 멀티 트랙 동기화 예약 재생(PlayScheduled), 실시간 볼륨 페이드 처리
+└── Editor/
+    └── TSSoundManagerEditor.cs # 상단 메뉴 생성 및 커스텀 인스펙터 UI 제공
