@@ -1,6 +1,7 @@
-# UnitySoundManager (Lightweight & Dynamic BGM Layering for Unity 6)
+# UnitySoundManager (경량화 및 동적 BGM 동기화 확장)
 
-Unity 6 기반 3D 턴제 카드 배틀 게임(**Three Turn Battle**)에 적용하기 위해 기존 오픈소스 사운드 매니저를 3개의 핵심 스크립트로 경량화·최신화하고, **다중 트랙 박자 동기화 및 실시간 동적 BGM 페이드 기능**을 추가한 커스텀 오디오 시스템입니다.
+Unity 6 기반 1인 개발 게임에 적용하기 위해 기존 오픈소스 사운드 매니저를 3개의 핵심 스크립트로 
+경량화·최신화하고, **다중 트랙 박자 동기화 및 실시간 동적 BGM 페이드 기능**을 추가한 커스텀 오디오 시스템입니다.
 
 * **원본 레퍼런스**: [Mukarillo/UnitySoundManager](https://github.com/Mukarillo/UnitySoundManager)
 * **개발 환경**: Unity 6 (6000.x) / C#
@@ -9,10 +10,14 @@ Unity 6 기반 3D 턴제 카드 배틀 게임(**Three Turn Battle**)에 적용�
 
 ## 1. 프로젝트 개요 및 개선 배경
 
-기존 `UnitySoundManager`는 커스텀 인스펙터를 통한 직관적인 사운드 관리 기능을 제공하지만, 2018년 이후 업데이트가 중단되어 Unity 6 환경에서 구형 API 경고가 발생하고 불필요한 레거시 모듈(`WWW` 스트리밍, 다국어, `Voice`, 3D 추적 등)이 과도하게 포함되어 있었습니다. 
+기존 `UnitySoundManager`는 커스텀 인스펙터를 통한 직관적인 사운드 관리 기능을 제공하지만, 
+2018년 이후 업데이트가 중단되어 Unity 6 환경에서 구형 API 경고가 발생하고 불필요한 레거시 모듈
+(`WWW` 스트리밍, 다국어, `Voice`, 3D 추적 등)이 과도하게 포함되어 있었습니다. 
 또한 단일 BGM 재생만 지원하여 전투 상황(유리·불리)에 맞춰 여러 악기 트랙을 실시간으로 전환하는 동적 연출이 불가능했습니다.
 
-이에 불필요한 파일과 레거시 기능을 전면 제거하여 **핵심 C# 스크립트 3개(`Sound.cs`, `SoundManager.cs`, `TSSoundManagerEditor.cs`)**만 남기는 경량화를 수행하고, 오디오 하드웨어 클럭 기반의 멀티 트랙 동기화 레이어링 기능을 구현했습니다.
+이에 불필요한 파일과 레거시 기능을 전면 제거하여 핵심 C# 스크립트 3개
+(`Sound.cs`, `SoundManager.cs`, `TSSoundManagerEditor.cs`)만 남기는 경량화를 수행하고, 
+오디오 하드웨어 클럭 기반의 멀티 트랙 동기화 레이어링 기능을 구현했습니다.
 
 ---
 
