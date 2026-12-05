@@ -9,7 +9,7 @@ public class TSSoundManagerEditor : Editor {
     // 지금 유니티 프로젝트에 사운드 메니저 오브젝트 있나 없나 확인하는 로직.
     [MenuItem("Tools/Sound Manager/Create SoundManager")]
     public static void CreateSoundManager() {
-        if (FindFirstObjectByType<SoundManager>() != null) {
+        if (FindAnyObjectByType<SoundManager>() != null) {
             Debug.LogWarning("씬에 이미 SoundManager가 존재합니다.");
             return;
         }
